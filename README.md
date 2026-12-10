@@ -220,7 +220,7 @@ Server-Side (PHP Scripts):
 **Description**: A depiction of the tables in the database and how they interact with each other.
 
 **Schema**:
-<img width="867" height="565" alt="image" src="https://github.com/user-attachments/assets/b239e915-83f4-4ce5-8520-baf0b395dad7" />
+<img width="730" height="651" alt="image" src="https://github.com/user-attachments/assets/c106140c-16ec-48d8-b8b5-6fa7c631f222" />
 
 **Relationships**:
 - **questions.question_id**: Primary key for the `questions` table.

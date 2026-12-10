@@ -10,7 +10,7 @@ const renderQuiz = (questions) => {
         <form id="quizForm">
             <div id="questionsContainer"></div>
             <div id="paginationContainer" class="mt-3 d-flex justify-content-around"></div>
-            <button type="button" id="nextQuestionBtn" class="btn btn-outline-primary mt-2">Next question</button>
+            <button type="button" id="nextQuestionBtn" class="btn btn-outline-primary mt-4">Next question</button>
             <button type="submit" class="btn btn-success mt-4">Finish Quiz</button>
         </form>
         </main>

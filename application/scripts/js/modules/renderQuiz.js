@@ -10,6 +10,7 @@ const renderQuiz = (questions) => {
         <form id="quizForm">
             <div id="questionsContainer"></div>
             <div id="paginationContainer" class="mt-3 d-flex justify-content-around"></div>
+            <button type="button" id="nextQuestionBtn" class="btn btn-outline-primary mt-2">Next question</button>
             <button type="submit" class="btn btn-success mt-4">Finish Quiz</button>
         </form>
         </main>
@@ -17,6 +18,7 @@ const renderQuiz = (questions) => {
 
     const questionsContainer = document.getElementById('questionsContainer');
     const paginationContainer = document.getElementById('paginationContainer');
+    const nextQuestionButton = document.getElementById('nextQuestionBtn');
 
     const renderPage = () => {
         const start = (currentPage - 1) * limit;
@@ -27,6 +29,7 @@ const renderQuiz = (questions) => {
         questionsContainer.innerHTML = generateQuestions(currentQuestions);
 
         const totalPages = Math.ceil(questions.length / limit);
+        nextQuestionButton.hidden = currentPage === totalPages;
         for (const name in savedAnswers) {
             const input = document.querySelector(`input[name = "${name}"][value="${savedAnswers[name]}"]`);
             if(input) input.checked = true;
@@ -69,6 +72,13 @@ const renderQuiz = (questions) => {
         }
 
         renderPage();
+    });
+
+    nextQuestionButton.addEventListener('click', () => {
+        if (currentPage < Math.ceil(questions.length / limit)) {
+            currentPage++;
+            renderPage();
+        }
     });
 
     questionsContainer.addEventListener('change', (e) => {

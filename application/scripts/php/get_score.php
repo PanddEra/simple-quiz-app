@@ -5,39 +5,39 @@ require_once 'connect_db.php';
 $json = file_get_contents('php://input');
 $requestData = json_decode($json, true);
 
-if (!$requestData) {
-    echo json_encode(["status" => "error", "message" => "No data provided"]);
+$usernameValue = is_array($requestData) ? ($requestData['username'] ?? '') : '';
+$username = is_string($usernameValue) ? trim($usernameValue) : '';
+$attemptId = is_array($requestData)
+    ? filter_var($requestData['attempt_id'] ?? null, FILTER_VALIDATE_INT)
+    : false;
+
+if ($username === '' || $attemptId === false) {
+    http_response_code(400);
+    echo json_encode(["status" => "error", "message" => "A username and attempt ID are required."]);
     exit;
 }
 
-$username = $requestData['username'] ?? 'Guest';
+try {
+    $stmt = $conn->prepare("
+        SELECT score, total
+        FROM quiz_attempts
+        WHERE attempt_id = ? AND username = ?
+    ");
+    $stmt->bind_param("is", $attemptId, $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $score = $result->fetch_assoc();
+    $stmt->close();
 
-$stmt = $conn->prepare("
-    SELECT ur.question_id, ur.selected_option, q.correct_option
-    FROM user_responses ur
-    JOIN questions q ON ur.question_id = q.question_id
-    WHERE ur.username = ?
-");
-
-$stmt->bind_param("s", $username);
-$stmt->execute();
-$result = $stmt->get_result();
-
-$score = 0;
-$total = 0;
-
-while ($row = $result->fetch_assoc()) {
-    $total++;
-    if ($row['selected_option'] === $row['correct_option']) {
-        $score++;
+    if (!$score) {
+        http_response_code(404);
+        echo json_encode(["status" => "error", "message" => "Quiz result not found."]);
+    } else {
+        echo json_encode($score);
     }
+} catch (Throwable $error) {
+    http_response_code(500);
+    echo json_encode(["status" => "error", "message" => "Unable to load quiz results."]);
 }
 
-$stmt->close();
-
-echo json_encode([
-    "score" => $score,
-    "total" => $total
-]);
-
-mysqli_close($conn);
+$conn->close();

@@ -1,19 +1,25 @@
 const requestHandler = {
+    async _fetchJson(url, options) {
+        const response = await fetch(url, options);
+        const data = await response.json();
 
-    async _fetchGetQuestions(){
-        const response = await fetch(`scripts/php/get_questions.php`);
-        const text = await response.text();
-        return JSON.parse(text);
+        if (!response.ok || data.status === 'error') {
+            throw new Error(data.message || 'The request could not be completed.');
+        }
+
+        return data;
     },
 
-    async _fetchGetAnswers(){
-        const response = await fetch(`scripts/php/get_answers.php`);
-        const text = await response.text();
-        return JSON.parse(text);
+    async _fetchGetQuestions() {
+        return this._fetchJson('scripts/php/get_questions.php');
     },
 
-    async _fetchPostQuestions(data){
-        await fetch(`scripts/php/post_user_response.php`, {
+    async _fetchGetAnswers() {
+        return this._fetchJson('scripts/php/get_answers.php');
+    },
+
+    async _fetchPostQuestions(data) {
+        return this._fetchJson('scripts/php/post_user_response.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -22,35 +28,36 @@ const requestHandler = {
         });
     },
 
-    async _fetchGetUserScore(username){
-        const response = await fetch(`scripts/php/get_score.php`, {
+    async _fetchGetResults(username) {
+        return this._fetchJson('scripts/php/get_results.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({ username })
         });
-        const text = await response.text();
-        return JSON.parse(text);
     },
 
     async getQuestionCards() {
         const questions = await this._fetchGetQuestions();
         const answers = await this._fetchGetAnswers();
 
+        if (!Array.isArray(questions) || !Array.isArray(answers)) {
+            throw new Error('The quiz data could not be loaded.');
+        }
+
         return questions.map(q => ({
             ...q,
-            options: answers.find(a => a.question_id === q.question_id)
+            options: answers.find(a => Number(a.question_id) === Number(q.question_id))
         }));
     },
 
     async sendAnswers(data) {
-
-        await this._fetchPostQuestions(data);
+        return this._fetchPostQuestions(data);
     },
 
-    async getUserScore(username){
-        return await this._fetchGetUserScore(username);
+    async getResults(username) {
+        return this._fetchGetResults(username);
     }
 };
 

@@ -21,6 +21,18 @@ SET time_zone = "+00:00";
 -- База данных: `quiz`
 --
 
+--
+-- Структура таблицы `quiz_attempts`
+--
+
+CREATE TABLE `quiz_attempts` (
+                                `attempt_id` int(11) NOT NULL,
+                                `username` varchar(50) NOT NULL,
+                                `score` int(11) NOT NULL,
+                                `total` int(11) NOT NULL,
+                                `submitted_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -55,6 +67,7 @@ CREATE TABLE `questions` (
 
 CREATE TABLE `user_responses` (
                                   `response_id` int(11) NOT NULL,
+                                  `attempt_id` int(11) DEFAULT NULL,
                                   `username` varchar(50) NOT NULL,
                                   `question_id` int(11) NOT NULL,
                                   `selected_option` varchar(8) NOT NULL,
@@ -84,6 +97,19 @@ ALTER TABLE `user_responses`
     ADD PRIMARY KEY (`response_id`);
 
 --
+-- Индексы таблицы `quiz_attempts`
+--
+ALTER TABLE `quiz_attempts`
+    ADD PRIMARY KEY (`attempt_id`),
+    ADD KEY `idx_quiz_attempts_username_submitted` (`username`, `submitted_at`);
+
+--
+-- Индексы таблицы `user_responses`
+--
+ALTER TABLE `user_responses`
+    ADD KEY `idx_user_responses_attempt_id` (`attempt_id`);
+
+--
 -- AUTO_INCREMENT для сохранённых таблиц
 --
 
@@ -98,6 +124,12 @@ ALTER TABLE `questions`
 --
 ALTER TABLE `user_responses`
     MODIFY `response_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT для таблицы `quiz_attempts`
+--
+ALTER TABLE `quiz_attempts`
+    MODIFY `attempt_id` int(11) NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

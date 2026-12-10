@@ -8,7 +8,7 @@ const loginModal = createModal({
     body: `
         <form id="loginForm">
             <div class="mb-3">
-                <input type="text" class="form-control" id="usernameInput" placeholder="username">
+                <input type="text" class="form-control" id="usernameInput" placeholder="username" maxlength="50" required>
             </div>
         </form>`,
     footer: `

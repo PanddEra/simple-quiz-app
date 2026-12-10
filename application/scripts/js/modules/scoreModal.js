@@ -1,6 +1,6 @@
 import createModal from "./modalGenerator.js";
 
-const showResult = ({ score, total }) => {
+const showResult = ({ score, total, attemptId }) => {
 
     const resultModal = createModal({
         id: 'resultModal',
@@ -13,7 +13,8 @@ const showResult = ({ score, total }) => {
             </div>
         `,
         footer: `
-            <button onclick="location.reload()" class="btn btn-primary w-100">Try Again</button>
+            <a href="./results.html?attempt=${encodeURIComponent(attemptId)}" class="btn btn-primary">View results</a>
+            <a href="./index.html" class="btn btn-outline-secondary">Try again</a>
         `
     });
 

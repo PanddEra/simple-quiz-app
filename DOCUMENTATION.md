@@ -13,9 +13,10 @@ The project is modular, making it easy to understand, maintain, and scale.
 2. **Dynamic Quiz Generation**:
    - Questions and answers are dynamically fetched from a MySQL database, ensuring data consistency.
 3. **Score Calculation**:
-   - Submissions are processed on the server, where the score is calculated.
-4. **Result Summary**:
-   - Results are presented in a stylish modal with user-friendly details.
+   - Submissions are validated and scored on the server.
+4. **Saved Results**:
+   - Every quiz attempt is stored separately and shown in the results history.
+   - A link on the completion dialog opens the saved results page.
 5. **Responsive Design**:
    - The frontend is built with Bootstrap 5 for a responsive, modern UI.
 6. **Modular Architecture**:
@@ -36,17 +37,19 @@ The project is modular, making it easy to understand, maintain, and scale.
 3. The `eventsHandler.js` manages quiz events:
    - Rendering questions dynamically.
    - Submitting answers via AJAX calls to the server.
-4. Results are fetched and displayed in a modal (`scoreModal.js`).
+4. The completed attempt's result is displayed in a modal (`scoreModal.js`), with a link to `results.html`.
+5. The results page retrieves saved attempts for the entered username. Guest results use a session-specific guest ID.
 
 ### Backend:
 1. On receiving requests, PHP scripts (`get_questions.php`, `get_answers.php`) query the database.
-2. For submissions, `post_user_response.php` registers responses in the database.
-3. Scores are computed in real-time using `get_score.php` and sent back to the client.
+2. For submissions, `post_user_response.php` validates the answers and stores the attempt and responses in one transaction.
+3. `get_results.php` returns the user's attempt history; `get_score.php` retrieves one specific attempt.
 
 ### Database:
-- Data is stored in `questions`, `answers`, and `user_responses` tables.
+- Data is stored in `questions`, `answers`, `quiz_attempts`, and `user_responses` tables.
 - Relationships ensure data integrity:
-   - **`user_responses`**: Stores which user answered what.
+   - **`quiz_attempts`**: Stores each attempt's score and timestamp.
+   - **`user_responses`**: Stores each answer and links it to its attempt.
    - **`questions`**: Holds question texts and correct answers.
    - **`answers`**: Contains available answer options for each question.
 
@@ -56,9 +59,11 @@ The project is modular, making it easy to understand, maintain, and scale.
 .
 ├── application/
 │   ├── index.html             # Main entry point for the app
+│   ├── results.html           # Saved results page
 │   └── scripts/
 │       ├── js/
 │       │   ├── app.js         # Initializes the app
+│       │   ├── results.js     # Loads saved results
 │       │   └── modules/       # Modularized JavaScript code
 │       │       ├── eventsHandler.js
 │       │       ├── modalGenerator.js
@@ -72,9 +77,11 @@ The project is modular, making it easy to understand, maintain, and scale.
 │           ├── get_questions.php
 │           ├── get_answers.php
 │           ├── get_score.php
+│           ├── get_results.php
 │           └── post_user_response.php
 ├── files/
 │   ├── empty_db.sql           # Schema for database tables
+│   ├── migrate_quiz_attempts.sql # Upgrade existing databases
 │   └── sqlInserts.txt         # Sample data for questions and answers
 ```
 
@@ -98,6 +105,7 @@ The project is modular, making it easy to understand, maintain, and scale.
 - **`renderQuiz.js`**: Renders the quiz dynamically.
 - **`requestHandler.js`**: Performs server requests for questions, answers, and scores.
 - **`scoreModal.js`**: Displays the result summary modal.
+- **`results.js`**: Loads and displays saved quiz attempts.
 - **`storageHandler.js`**: Manages session storage for usernames.
 
 ### PHP Scripts
@@ -105,7 +113,8 @@ The project is modular, making it easy to understand, maintain, and scale.
 - **`get_questions.php`**: Fetches questions.
 - **`get_answers.php`**: Retrieves possible answers for questions.
 - **`post_user_response.php`**: Saves user responses after quiz submission.
-- **`get_score.php`**: Computes scores and retrieves results.
+- **`get_score.php`**: Retrieves the score for a specific attempt.
+- **`get_results.php`**: Retrieves the user's saved attempt history.
 
 ### SQL Files
 - **`empty_db.sql`**: Defines database structure.
@@ -119,7 +128,7 @@ The project is modular, making it easy to understand, maintain, and scale.
 ### Steps:
 1. **Database**:
    - Create a database named `quiz`.
-   - Import `empty_db.sql` to set up the tables.
+   - Import `empty_db.sql` to set up the tables. For an existing database, run `files/migrate_quiz_attempts.sql` once before using the updated app. Existing responses remain available as legacy results, grouped by their submission timestamp.
    - Execute the commands in `sqlInserts.txt` to populate the tables.
 
 2. **Application**:
@@ -144,8 +153,8 @@ The project is modular, making it easy to understand, maintain, and scale.
    - `renderQuiz.js` dynamically builds the quiz interface.
 
 3. **Score Calculation & Display**:
-   - Submissions are sent to the `post_user_response.php`.
-   - The score is calculated in `get_score.php` and displayed in the `scoreModal.js`.
+   - Submissions are validated, scored, and saved atomically by `post_user_response.php`.
+   - `scoreModal.js` displays the returned attempt score; its results link opens `results.html`.
 
 ---
 
@@ -193,13 +202,15 @@ Shows Score in Modal (scoreModal.js)
 Server-Side (PHP Scripts):
   - get_questions.php: Fetch quiz questions
   - get_answers.php: Provide possible answers
-  - post_user_response.php: Save user’s responses
-  - get_score.php: Calculate and return user score
+  - post_user_response.php: Validate and save a complete quiz attempt
+  - get_score.php: Retrieve the score for one attempt
+  - get_results.php: Retrieve saved and legacy result history
    ⬇
 [Database Interaction]
   - questions Table: Fetch question texts
   - answers Table: Retrieve answer options
-  - user_responses Table: Store responses and calculate scores
+  - quiz_attempts Table: Store each attempt's score and timestamp
+  - user_responses Table: Store responses linked to their attempt
 ```
 
 ---
